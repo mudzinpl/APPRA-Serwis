@@ -176,8 +176,8 @@ const footerColumns = [
     {
         title: "Ważne linki",
         links: [
-            { label: "Polityka prywatności", href: "/polityka-prywatnosci" },
-            { label: "Polityka cookies", href: "/polityka-cookies" },
+            { label: "Polityka prywatności", href: "/polityka-prywatnosci/" },
+            { label: "Polityka cookies", href: "/polityka-cookies/" },
             { label: "Kontakt", href: "#kontakt" },
         ],
     },
@@ -608,7 +608,7 @@ export function ContactSection() {
                                         <span className="text-sm font-medium leading-6 text-[#222222]">
                                             Wyrażam zgodę na przetwarzanie moich danych osobowych zgodnie z{" "}
                                             <a
-                                                href="/polityka-prywatnosci"
+                                                href="/polityka-prywatnosci/"
                                                 className="font-bold text-[#8C2626] underline-offset-4 hover:underline"
                                             >
                                                 Polityką Prywatności
@@ -802,10 +802,10 @@ export function Footer() {
                     </div>
                 </div>
                 <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-white/20 py-3 text-center text-xs text-white/80">
-                    <a href="/polityka-prywatnosci" className="transition-colors hover:text-white">
+                    <a href="/polityka-prywatnosci/" className="transition-colors hover:text-white">
                         Polityka prywatności
                     </a>
-                    <a href="/polityka-cookies" className="transition-colors hover:text-white">
+                    <a href="/polityka-cookies/" className="transition-colors hover:text-white">
                         Polityka cookies
                     </a>
                     <a
