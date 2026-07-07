@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://appra.eu/sitemap.xml
