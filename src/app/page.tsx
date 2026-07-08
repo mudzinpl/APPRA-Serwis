@@ -5,8 +5,8 @@ import { AboutSection, ClientIndustrySection, ContactSection, Footer, HeroSectio
 export default function Home() {
     return (
         <div className="bg-[#1F1F21]">
+            <Navigation />
             <div className="landing-page mx-auto w-full max-w-[1440px] overflow-hidden bg-[#1F1F21] shadow-[0_0_80px_rgba(0,0,0,0.35)]">
-                <Navigation />
                 <main>
                     <HeroSection />
                     <AboutSection />

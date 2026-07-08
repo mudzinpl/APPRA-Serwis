@@ -20,7 +20,6 @@ import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 import type { FormEvent, MouseEvent } from "react"
 import type { TouchEvent } from "react"
-import { AppraLogo } from "./AppraLogo"
 
 const sectionContainer = "max-w-[1240px] px-4 md:px-6 lg:px-6"
 const openContactFormEvent = "appra:open-contact-form"
@@ -54,7 +53,7 @@ const offerItems = [
         id: "naprawy-powypadkowe",
         title: "Naprawy powypadkowe",
         icon: WrenchScrewdriverIcon,
-        image: "/assets/images/why-appra-damage-detail.png",
+        image: "/assets/images/offer-naprawy-powypadkowe.png",
         details:
             "Realizujemy naprawy samochodów po kolizjach i wypadkach, obejmujące prace blacharskie, lakiernicze oraz przygotowanie pojazdu do odbioru. Proces prowadzimy w sposób uporządkowany, z naciskiem na jakość wykonania i przejrzystą komunikację z klientem.",
     },
@@ -62,7 +61,7 @@ const offerItems = [
         id: "obsluga-szkody",
         title: "Obsługa szkody z ubezpieczenia",
         icon: ClipboardDocumentCheckIcon,
-        image: "/assets/images/hero-damaged-car.jpg",
+        image: "/assets/images/offer-obsluga-szkody.png",
         details:
             "Pomagamy w obsłudze szkody komunikacyjnej, przygotowaniu dokumentacji, kontakcie z ubezpieczycielem oraz organizacji kolejnych etapów naprawy. Klient otrzymuje wsparcie od zgłoszenia sprawy do zakończenia procesu.",
     },
@@ -70,7 +69,7 @@ const offerItems = [
         id: "samochod-zastepczy",
         title: "Samochód zastępczy",
         icon: PassengerCarIcon,
-        image: "/assets/images/hero-damaged-car.jpg",
+        image: "/assets/images/offer-samochod-zastepczy.png",
         details:
             "Na czas naprawy pomagamy w organizacji pojazdu zastępczego, zgodnie z charakterem szkody i dostępnymi możliwościami. Dzięki temu klient może zachować mobilność podczas realizacji naprawy.",
     },
@@ -140,46 +139,23 @@ const heroSlides = [
     },
 ]
 
-const footerColumns = [
+const footerContactItems = [
     {
-        title: "Główna",
-        links: [
-            { label: "Strona główna", href: "#home" },
-            { label: "O nas", href: "#o-firmie" },
-            { label: "Oferta", href: "#oferta" },
-            { label: "Kontakt", href: "#kontakt" },
-        ],
+        label: "Telefon",
+        value: "+48 575 889 767",
+        href: "tel:+48575889767",
+        icon: PhoneIcon,
     },
     {
-        title: "O firmie",
-        links: [
-            { label: "O nas", href: "#o-firmie" },
-            { label: "Dlaczego my", href: "#o-firmie" },
-            { label: "Nasze wartości", href: "#o-firmie" },
-        ],
+        label: "E-mail",
+        value: "serwis@appra.eu",
+        href: "mailto:serwis@appra.eu",
+        icon: EnvelopeIcon,
     },
     {
-        title: "Oferta",
-        links: [
-            { label: "Naprawy powypadkowe", href: "#naprawy-powypadkowe" },
-            { label: "Obsługa szkody", href: "#obsluga-szkody" },
-            { label: "Samochód zastępczy", href: "#samochod-zastepczy" },
-        ],
-    },
-    {
-        title: "Kontakt",
-        links: [
-            { label: "Formularz kontaktowy", href: "#kontakt" },
-            { label: "Dane kontaktowe", href: "#kontakt" },
-        ],
-    },
-    {
-        title: "Ważne linki",
-        links: [
-            { label: "Polityka prywatności", href: "/polityka-prywatnosci/" },
-            { label: "Polityka cookies", href: "/polityka-cookies/" },
-            { label: "Kontakt", href: "#kontakt" },
-        ],
+        label: "Dane kontaktowe",
+        href: "#dane-kontaktowe",
+        icon: MapPinIcon,
     },
 ]
 
@@ -255,14 +231,16 @@ export function HeroSection() {
                 fill
                 priority
                 sizes="100vw"
-                className="object-cover object-[72%_center] opacity-90"
+                className="landing-hero-image object-cover object-[72%_center] opacity-[0.86] saturate-[0.95]"
             />
-            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(31,31,33,0.72)_0%,rgba(31,31,33,0.62)_38%,rgba(31,31,33,0.34)_72%,rgba(31,31,33,0.66)_100%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(15,15,17,0.92)_0%,rgba(24,24,26,0.78)_34%,rgba(31,31,33,0.48)_64%,rgba(15,15,17,0.76)_100%)]" />
+            <div className="absolute inset-0 bg-[radial-gradient(circle_at_24%_46%,rgba(140,38,38,0.24),transparent_34%),linear-gradient(180deg,rgba(10,10,12,0.68)_0%,transparent_28%,rgba(10,10,12,0.78)_100%)]" />
+            <div className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-[#1F1F21]/90 via-[#1F1F21]/36 to-transparent" />
             <button
                 type="button"
                 aria-label="Poprzedni slajd"
                 onClick={goToPreviousSlide}
-                className="absolute left-4 top-1/2 z-10 hidden size-14 -translate-y-1/2 items-center justify-center rounded-full bg-[#222222]/85 text-white shadow-[0_10px_24px_rgba(0,0,0,0.18)] transition-all duration-[250ms] hover:bg-[#8C2626] hover:shadow-[0_14px_32px_rgba(0,0,0,0.24)] lg:flex"
+                className="absolute left-4 top-1/2 z-10 hidden size-14 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#1F1F21]/58 text-white shadow-[0_18px_42px_rgba(0,0,0,0.28)] backdrop-blur-md transition-all duration-[300ms] hover:-translate-y-[52%] hover:border-[#8C2626]/70 hover:bg-[#8C2626] hover:shadow-[0_20px_46px_rgba(140,38,38,0.26)] lg:flex"
             >
                 <ChevronLeftIcon className="size-8" />
             </button>
@@ -270,7 +248,7 @@ export function HeroSection() {
                 type="button"
                 aria-label="Następny slajd"
                 onClick={goToNextSlide}
-                className="absolute right-4 top-1/2 z-10 hidden size-14 -translate-y-1/2 items-center justify-center rounded-full bg-[#222222]/85 text-white shadow-[0_10px_24px_rgba(0,0,0,0.18)] transition-all duration-[250ms] hover:bg-[#8C2626] hover:shadow-[0_14px_32px_rgba(0,0,0,0.24)] lg:flex"
+                className="absolute right-4 top-1/2 z-10 hidden size-14 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-[#1F1F21]/58 text-white shadow-[0_18px_42px_rgba(0,0,0,0.28)] backdrop-blur-md transition-all duration-[300ms] hover:-translate-y-[52%] hover:border-[#8C2626]/70 hover:bg-[#8C2626] hover:shadow-[0_20px_46px_rgba(140,38,38,0.26)] lg:flex"
             >
                 <ChevronRightIcon className="size-8" />
             </button>
@@ -280,20 +258,20 @@ export function HeroSection() {
                         <div
                             key={slide.title}
                             className={[
-                                "absolute inset-0 flex flex-col justify-center transition-all duration-[800ms] ease-out",
-                                index === activeSlide ? "z-10 opacity-100" : "pointer-events-none z-0 opacity-0",
+                                "absolute inset-0 flex flex-col justify-center transition-all duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+                                index === activeSlide ? "z-10 translate-y-0 opacity-100" : "pointer-events-none z-0 translate-y-4 opacity-0",
                             ].join(" ")}
                             aria-hidden={index !== activeSlide}
                         >
-                            <h1 className="text-[44px] font-bold uppercase leading-[1.12] tracking-tight sm:text-[62px] lg:text-[72px]">
+                            <h1 className="text-[40px] font-bold uppercase leading-[1.08] tracking-tight [text-shadow:0_5px_28px_rgba(0,0,0,0.58)] sm:text-[62px] lg:text-[72px]">
                                 {slide.title}
                             </h1>
-                            <p className="mt-8 max-w-[650px] text-[19px] font-medium leading-8 text-white">
+                            <p className="mt-8 max-w-[650px] text-[18px] font-medium leading-8 text-white/95 [text-shadow:0_3px_18px_rgba(0,0,0,0.58)] sm:text-[19px]">
                                 {slide.description}
                             </p>
                             <a
                                 href={slide.href}
-                                className="mt-10 inline-flex h-12 w-fit items-center rounded-[5px] bg-[#8C2626] px-8 text-sm font-bold text-white shadow-[0_10px_24px_rgba(0,0,0,0.18)] transition-all duration-[250ms] hover:-translate-y-0.5 hover:bg-[#A83232] hover:shadow-[0_14px_32px_rgba(140,38,38,0.26)]"
+                                className="mt-10 inline-flex h-[52px] w-fit items-center rounded-[5px] border border-white/10 bg-[#8C2626] px-9 text-sm font-bold text-white shadow-[0_18px_42px_rgba(140,38,38,0.36),0_8px_22px_rgba(0,0,0,0.24)] transition-all duration-[300ms] hover:-translate-y-0.5 hover:border-white/20 hover:bg-[#A83232] hover:shadow-[0_22px_52px_rgba(140,38,38,0.42),0_10px_26px_rgba(0,0,0,0.28)] focus:outline-none focus:ring-2 focus:ring-white/80 focus:ring-offset-2 focus:ring-offset-[#1F1F21]"
                             >
                                 {slide.cta}
                             </a>
@@ -301,7 +279,7 @@ export function HeroSection() {
                     ))}
                 </div>
             </Container>
-            <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 gap-3">
+            <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full border border-white/12 bg-[#1F1F21]/38 px-3 py-2 shadow-[0_12px_32px_rgba(0,0,0,0.24)] backdrop-blur-md">
                 {heroSlides.map((slide, index) => (
                     <button
                         key={slide.title}
@@ -310,8 +288,8 @@ export function HeroSection() {
                         aria-current={index === activeSlide}
                         onClick={() => setActiveSlide(index)}
                         className={[
-                            "size-3 rounded-full border-2 transition-colors duration-[250ms]",
-                            index === activeSlide ? "border-[#8C2626] bg-[#8C2626]" : "border-white bg-transparent hover:border-[#8C2626]",
+                            "h-2.5 rounded-full transition-all duration-[350ms] ease-out focus:outline-none focus:ring-2 focus:ring-white/80 focus:ring-offset-2 focus:ring-offset-[#1F1F21]",
+                            index === activeSlide ? "w-10 bg-[#8C2626] shadow-[0_0_18px_rgba(140,38,38,0.45)]" : "w-2.5 bg-white/62 hover:bg-white",
                         ].join(" ")}
                     />
                 ))}
@@ -378,6 +356,7 @@ export function TaglineSection() {
 
 export function OfferSection() {
     const [expandedOfferId, setExpandedOfferId] = useState<string | null>(null)
+    const [activeOfferId, setActiveOfferId] = useState<string | null>(null)
 
     useEffect(() => {
         const expandOfferFromHash = () => {
@@ -405,19 +384,38 @@ export function OfferSection() {
             <Container className={sectionContainer}>
                 <SectionLabel>Oferta</SectionLabel>
                 <h2 className="text-[34px] font-bold leading-tight md:text-[40px]">Nasza oferta</h2>
-                <div className="mt-10 grid gap-9 md:grid-cols-3">
+                <div className="mt-10 grid items-start gap-9 md:grid-cols-3">
                     {offerItems.map((item) => {
                         const Icon = item.icon
                         const isExpanded = expandedOfferId === item.id
+                        const isActive = isExpanded || activeOfferId === item.id
 
                         return (
-                            <article id={item.id} key={item.title} className="group relative min-h-[190px] scroll-mt-24 overflow-hidden rounded-[10px] bg-[#1F1F21] text-white shadow-[0_12px_34px_rgba(0,0,0,0.14)] transition-all duration-[250ms] hover:-translate-y-1 hover:shadow-[0_18px_46px_rgba(0,0,0,0.20)]">
+                            <article
+                                id={item.id}
+                                key={item.title}
+                                onMouseEnter={() => setActiveOfferId(item.id)}
+                                onMouseLeave={() => setActiveOfferId(null)}
+                                onFocusCapture={() => setActiveOfferId(item.id)}
+                                onBlurCapture={(event) => {
+                                    if (!event.currentTarget.contains(event.relatedTarget)) {
+                                        setActiveOfferId(null)
+                                    }
+                                }}
+                                className={[
+                                    "relative min-h-[190px] scroll-mt-24 overflow-hidden rounded-[10px] bg-[#1F1F21] text-white shadow-[0_12px_34px_rgba(0,0,0,0.14)] transition-[transform,box-shadow] duration-[250ms]",
+                                    isActive ? "-translate-y-0.5 shadow-[0_18px_46px_rgba(0,0,0,0.20)]" : "translate-y-0",
+                                ].join(" ")}
+                            >
                                 <Image
                                     src={item.image}
                                     alt=""
                                     fill
                                     sizes="(min-width: 768px) 33vw, 100vw"
-                                    className="object-cover opacity-[0.72] transition-opacity duration-[250ms] group-hover:opacity-[0.82]"
+                                    className={[
+                                        "object-cover transition-[opacity,transform] duration-[350ms] ease-out",
+                                        isActive ? "scale-[1.025] opacity-[0.82]" : "scale-100 opacity-[0.72]",
+                                    ].join(" ")}
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/78 via-black/28 to-transparent" />
                                 <button
@@ -429,7 +427,12 @@ export function OfferSection() {
                                 >
                                     <Icon className="mb-4 size-8 text-white/90" />
                                     <h3 className="min-h-[58px] max-w-[260px] text-[24px] font-bold leading-tight">{item.title}</h3>
-                                    <span className="mt-5 flex size-10 shrink-0 items-center justify-center rounded-full bg-[#8C2626] shadow-[0_8px_18px_rgba(0,0,0,0.20)] transition-all duration-[250ms] group-hover:-translate-y-0.5 group-hover:bg-[#A83232]">
+                                    <span
+                                        className={[
+                                            "mt-5 flex size-10 shrink-0 items-center justify-center rounded-full bg-[#8C2626] shadow-[0_8px_18px_rgba(0,0,0,0.20)] transition-all duration-[250ms]",
+                                            isActive ? "-translate-y-0.5 bg-[#A83232]" : "translate-y-0",
+                                        ].join(" ")}
+                                    >
                                         <ArrowRightIcon className="size-5" />
                                     </span>
                                 </button>
@@ -629,7 +632,7 @@ export function ContactSection() {
                                     </p>
                                 )}
                             </form>
-                            <div className="grid gap-4">
+                            <div id="dane-kontaktowe" className="grid scroll-mt-24 gap-4">
                                 {contactCards.map((card) => {
                                     const Icon = card.icon
                                     const content = (
@@ -732,31 +735,7 @@ export function ClientIndustrySection() {
 }
 
 export function Footer() {
-    const [isCookiesOpen, setIsCookiesOpen] = useState(false)
-
-    useEffect(() => {
-        if (!isCookiesOpen) {
-            return
-        }
-
-        const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === "Escape") {
-                setIsCookiesOpen(false)
-            }
-        }
-
-        window.addEventListener("keydown", handleKeyDown)
-
-        return () => window.removeEventListener("keydown", handleKeyDown)
-    }, [isCookiesOpen])
-
     const handleFooterLinkClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
-        if (href === "#") {
-            event.preventDefault()
-            setIsCookiesOpen(true)
-            return
-        }
-
         if (!href.startsWith("#")) {
             return
         }
@@ -774,92 +753,55 @@ export function Footer() {
     }
 
     return (
-        <footer className="bg-[#8C2626] text-white">
+        <footer className="bg-[#1F1F21] text-white">
             <Container className={sectionContainer}>
-                <div className="grid gap-10 py-12 md:grid-cols-[1fr_2fr] lg:grid-cols-[1.2fr_4fr] lg:py-14">
-                    <div>
-                        <AppraLogo className="[&>img]:max-h-[107px] [&>img]:max-w-[326px]" />
-                    </div>
-                    <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-5">
-                        {footerColumns.map((column) => (
-                            <div key={column.title}>
-                                <h3 className="text-sm font-bold">{column.title}</h3>
-                                <ul className="mt-3 space-y-1 text-xs text-white/85">
-                                    {column.links.map((link) => (
-                                        <li key={link.label}>
-                                            <a
-                                                href={link.href}
-                                                onClick={(event) => handleFooterLinkClick(event, link.href)}
-                                                className="transition-colors hover:text-white focus:outline-none focus:ring-2 focus:ring-white/70 focus:ring-offset-2 focus:ring-offset-[#8C2626]"
-                                            >
-                                                {link.label}
-                                            </a>
-                                        </li>
-                                    ))}
-                                </ul>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-                <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-white/20 py-3 text-center text-xs text-white/80">
-                    <a href="/polityka-prywatnosci/" className="transition-colors hover:text-white">
-                        Polityka prywatności
-                    </a>
-                    <a href="/polityka-cookies/" className="transition-colors hover:text-white">
-                        Polityka cookies
-                    </a>
-                    <a
-                        href="#kontakt"
-                        onClick={(event) => handleFooterLinkClick(event, "#kontakt")}
-                        className="transition-colors hover:text-white"
-                    >
-                        Kontakt
-                    </a>
+                <div className="grid gap-0 border-b border-white/10 py-10 md:grid-cols-3 lg:py-14">
+                    {footerContactItems.map((item, index) => {
+                        const Icon = item.icon
+
+                        return (
+                            <a
+                                key={item.label}
+                                href={item.href}
+                                onClick={(event) => handleFooterLinkClick(event, item.href)}
+                                className={[
+                                    "group flex items-center gap-5 border-white/10 py-6 transition-colors duration-[250ms] hover:text-white focus:outline-none focus:ring-2 focus:ring-[#8C2626]/70 focus:ring-offset-2 focus:ring-offset-[#1F1F21] md:px-8 md:py-4",
+                                    index === 0 ? "" : "border-t md:border-l md:border-t-0",
+                                ].join(" ")}
+                            >
+                                <span className="flex size-12 shrink-0 items-center justify-center rounded-full border border-[#8C2626]/45 bg-[#8C2626]/10 text-[#D94444] transition-all duration-[250ms] group-hover:border-[#8C2626] group-hover:bg-[#8C2626] group-hover:text-white">
+                                    <Icon className="size-6" />
+                                </span>
+                                <span>
+                                    {item.value && (
+                                        <span className="block text-xs font-bold uppercase tracking-[0.18em] text-white/48">
+                                            {item.label}
+                                        </span>
+                                    )}
+                                    <span className="mt-1 block text-lg font-bold leading-tight text-white">
+                                        {item.value ?? item.label}
+                                    </span>
+                                </span>
+                            </a>
+                        )
+                    })}
                 </div>
             </Container>
-            {isCookiesOpen && (
-                <div
-                    role="presentation"
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-[#1F1F21]/70 px-4 py-8 backdrop-blur-sm"
-                    onClick={() => setIsCookiesOpen(false)}
-                >
-                    <div
-                        role="dialog"
-                        aria-modal="true"
-                        aria-labelledby="cookies-title"
-                        className="w-full max-w-xl rounded-[10px] bg-white p-6 text-[#222222] shadow-[0_24px_80px_rgba(0,0,0,0.35)] md:p-8"
-                        onClick={(event) => event.stopPropagation()}
-                    >
-                        <h2 id="cookies-title" className="text-2xl font-bold">Polityka Cookies</h2>
-                        <div className="mt-5 space-y-4 text-[15px] font-medium leading-7">
-                            <p>APPRA Serwis wykorzystuje pliki cookies wyłącznie w celu:</p>
-                            <ul className="list-disc space-y-2 pl-6">
-                                <li>prawidłowego działania strony,</li>
-                                <li>poprawy jakości usług,</li>
-                                <li>prowadzenia anonimowych statystyk odwiedzin.</li>
-                            </ul>
-                            <p>Nie wykorzystujemy plików cookies do sprzedaży danych użytkowników.</p>
-                            <p>
-                                Kontakt:<br />
-                                <a
-                                    href="mailto:serwis@appra.eu"
-                                    className="font-bold text-[#8C2626] underline-offset-4 hover:underline focus:outline-none focus:ring-2 focus:ring-[#8C2626]"
-                                >
-                                    serwis@appra.eu
-                                </a>
-                            </p>
+            <div className="bg-[#8C2626]">
+                <Container className={sectionContainer}>
+                    <div className="flex flex-col items-center justify-between gap-4 py-5 text-center text-xs font-medium text-white md:flex-row md:text-left">
+                        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+                            <a href="/polityka-prywatnosci/" className="transition-opacity hover:opacity-80 hover:underline hover:underline-offset-4">
+                                Polityka prywatności
+                            </a>
+                            <a href="/polityka-cookies/" className="transition-opacity hover:opacity-80 hover:underline hover:underline-offset-4">
+                                Polityka cookies
+                            </a>
                         </div>
-                        <button
-                            type="button"
-                            autoFocus
-                            onClick={() => setIsCookiesOpen(false)}
-                            className="mt-7 inline-flex h-11 items-center rounded-[5px] bg-[#8C2626] px-8 text-sm font-bold text-white transition-all duration-[250ms] hover:-translate-y-0.5 hover:bg-[#A83232] focus:outline-none focus:ring-2 focus:ring-[#8C2626] focus:ring-offset-2"
-                        >
-                            Zamknij
-                        </button>
+                        <p>© 2026 APPRA Serwis. Wszelkie prawa zastrzeżone.</p>
                     </div>
-                </div>
-            )}
+                </Container>
+            </div>
         </footer>
     )
 }
