@@ -2,11 +2,69 @@ import { Navigation } from "./_components/landing/Navigation"
 import { CookieBanner } from "./_components/landing/CookieBanner"
 import { AboutSection, ClientIndustrySection, ContactSection, Footer, HeroSection, OfferSection, TaglineSection } from "./_components/landing/Sections"
 
+const localBusinessSchema = {
+    "@context": "https://schema.org",
+    "@type": ["LocalBusiness", "AutoRepair"],
+    name: "APPRA Serwis",
+    url: "https://appra.eu/",
+    image: "https://appra.eu/assets/images/hero-damaged-car.jpg",
+    telephone: "+48575889767",
+    email: "serwis@appra.eu",
+    address: {
+        "@type": "PostalAddress",
+        streetAddress: "ul. Chwarznieńska 140",
+        postalCode: "81-601",
+        addressLocality: "Gdynia",
+        addressCountry: "PL",
+    },
+    openingHoursSpecification: [
+        {
+            "@type": "OpeningHoursSpecification",
+            dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+            opens: "08:00",
+            closes: "16:00",
+        },
+    ],
+    areaServed: "Gdynia i okolice",
+    parentOrganization: {
+        "@type": "Organization",
+        name: "APPRA",
+        url: "https://appra.eu/",
+    },
+    makesOffer: [
+        {
+            "@type": "Offer",
+            itemOffered: {
+                "@type": "Service",
+                name: "Naprawy powypadkowe",
+            },
+        },
+        {
+            "@type": "Offer",
+            itemOffered: {
+                "@type": "Service",
+                name: "Obsługa szkody z ubezpieczenia",
+            },
+        },
+        {
+            "@type": "Offer",
+            itemOffered: {
+                "@type": "Service",
+                name: "Samochód zastępczy",
+            },
+        },
+    ],
+}
+
 export default function Home() {
     return (
         <div className="bg-[#1F1F21]">
             <Navigation />
             <div className="landing-page mx-auto w-full max-w-[1440px] overflow-hidden bg-[#1F1F21] shadow-[0_0_80px_rgba(0,0,0,0.35)]">
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
+                />
                 <main>
                     <HeroSection />
                     <AboutSection />
@@ -30,14 +88,6 @@ export default function Home() {
                     --appra-radius-pill: 100px;
                 }
 
-                .landing-page .landing-fade-in {
-                    animation: landingFadeIn 900ms ease-out both;
-                }
-
-                .landing-page .landing-slide-up {
-                    animation: landingSlideUp 900ms ease-out 160ms both;
-                }
-
                 .landing-page .landing-hero-image {
                     animation: landingHeroDrift 14s ease-out both;
                     transform-origin: 70% 50%;
@@ -47,19 +97,8 @@ export default function Home() {
                 .landing-page .landing-reveal {
                     opacity: 0;
                     transform: translateY(20px);
-                    animation: landingReveal 800ms ease-out both;
-                    animation-timeline: view();
-                    animation-range: entry 0% cover 28%;
-                }
-
-                @keyframes landingFadeIn {
-                    from { opacity: 0; }
-                    to { opacity: 1; }
-                }
-
-                @keyframes landingSlideUp {
-                    from { opacity: 0; transform: translateY(18px); }
-                    to { opacity: 1; transform: translateY(0); }
+                    transition: opacity 760ms ease-out, transform 760ms ease-out;
+                    will-change: opacity, transform;
                 }
 
                 @keyframes landingHeroDrift {
@@ -67,27 +106,18 @@ export default function Home() {
                     to { transform: translate3d(-1%, 0, 0); }
                 }
 
-                @keyframes landingReveal {
-                    from { opacity: 0; transform: translateY(20px); }
-                    to { opacity: 1; transform: translateY(0); }
-                }
-
-                @supports not (animation-timeline: view()) {
-                    .landing-page .landing-reveal {
-                        opacity: 1;
-                        transform: none;
-                        animation: none;
-                    }
+                .landing-page .landing-reveal.is-visible {
+                    opacity: 1;
+                    transform: translateY(0);
                 }
 
                 @media (prefers-reduced-motion: reduce) {
-                    .landing-page .landing-fade-in,
-                    .landing-page .landing-slide-up,
                     .landing-page .landing-hero-image,
                     .landing-page .landing-reveal {
                         opacity: 1;
                         transform: none;
                         animation: none;
+                        transition: none;
                     }
                 }
             `}</style>

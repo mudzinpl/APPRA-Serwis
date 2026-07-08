@@ -25,6 +25,59 @@ const sectionContainer = "max-w-[1240px] px-4 md:px-6 lg:px-6"
 const openContactFormEvent = "appra:open-contact-form"
 const mapsUrl =
     "https://www.google.com/maps/dir/?api=1&destination=APPRA%20Sp.%20z%20o.o.%2C%20ul.%20Chwarznie%C5%84ska%20140%2C%2081-601%20Gdynia&travelmode=driving"
+const formInputClassName =
+    "mt-3 h-14 w-full rounded-[14px] border border-[#777777]/20 bg-[#F7F4F2] px-4 text-base font-medium text-[#222222] outline-none transition-[border-color,background-color,box-shadow] duration-[220ms] placeholder:text-[#777777]/60 focus:border-[#8C2626] focus:bg-white focus:shadow-[0_0_0_4px_rgba(140,38,38,0.10)]"
+const formTextareaClassName =
+    "mt-3 w-full resize-y rounded-[14px] border border-[#777777]/20 bg-[#F7F4F2] px-4 py-4 text-base font-medium text-[#222222] outline-none transition-[border-color,background-color,box-shadow] duration-[220ms] placeholder:text-[#777777]/60 focus:border-[#8C2626] focus:bg-white focus:shadow-[0_0_0_4px_rgba(140,38,38,0.10)]"
+const formFieldErrorClassName =
+    "border-[#8C2626] bg-[#FFF7F7] shadow-[0_0_0_4px_rgba(140,38,38,0.10)]"
+const formValidationMessage = "Uzupełnij wszystkie wymagane pola formularza."
+
+type RequiredContactField =
+    | "fullName"
+    | "phone"
+    | "email"
+    | "vehicle"
+    | "registrationNumber"
+    | "caseType"
+    | "description"
+    | "rodoConsent"
+
+function readContactForm(form: HTMLFormElement) {
+    const formData = new FormData(form)
+    const getFormValue = (name: string) => String(formData.get(name) ?? "").trim()
+    const fullName = getFormValue("fullName")
+    const phone = getFormValue("phone")
+    const email = getFormValue("email")
+    const vehicle = getFormValue("vehicle")
+    const registrationNumber = getFormValue("registrationNumber")
+    const caseType = getFormValue("caseType")
+    const description = getFormValue("description")
+    const preferredContact = getFormValue("preferredContact") || "telefon"
+    const hasRodoConsent = formData.get("rodoConsent") === "on"
+    const invalidFields: RequiredContactField[] = []
+
+    if (!fullName) invalidFields.push("fullName")
+    if (!phone) invalidFields.push("phone")
+    if (!email) invalidFields.push("email")
+    if (!vehicle) invalidFields.push("vehicle")
+    if (!registrationNumber) invalidFields.push("registrationNumber")
+    if (!caseType) invalidFields.push("caseType")
+    if (!description) invalidFields.push("description")
+    if (!hasRodoConsent) invalidFields.push("rodoConsent")
+
+    return {
+        fullName,
+        phone,
+        email,
+        vehicle,
+        registrationNumber,
+        caseType,
+        description,
+        preferredContact,
+        invalidFields,
+    }
+}
 
 function PassengerCarIcon({ className }: { className?: string }) {
     return (
@@ -103,9 +156,31 @@ const contactCards = [
     },
     {
         title: "Godziny otwarcia",
-        value: "Poniedziałek – Piątek\n08:00 – 16:00\n\nSobota\nNieczynne\n\nNiedziela\nNieczynne",
+        value: "Poniedziałek – Piątek\n08:00–16:00\n\nSobota – Niedziela\nNieczynne",
+        rows: [
+            { label: "Poniedziałek – Piątek", value: "08:00–16:00" },
+            { label: "Sobota – Niedziela", value: "Nieczynne" },
+        ],
         icon: ClockIcon,
         accent: true,
+    },
+]
+
+const contactHighlights = [
+    {
+        title: "Szybki kontakt",
+        description: "Wracamy z odpowiedzią i ustalamy najwygodniejszą formę dalszej rozmowy.",
+        icon: PhoneIcon,
+    },
+    {
+        title: "Jasne kolejne kroki",
+        description: "Podpowiadamy, jakie informacje i dokumenty będą potrzebne do sprawnej obsługi.",
+        icon: ClipboardDocumentCheckIcon,
+    },
+    {
+        title: "Dogodny termin",
+        description: "Umawiamy oględziny lub naprawę w terminie dopasowanym do Twojej sytuacji.",
+        icon: ClockIcon,
     },
 ]
 
@@ -172,6 +247,33 @@ export function HeroSection() {
     const [isPaused, setIsPaused] = useState(false)
     const touchStartX = useRef<number | null>(null)
 
+    useEffect(() => {
+        const revealElements = Array.from(document.querySelectorAll<HTMLElement>(".landing-reveal"))
+
+        if (!("IntersectionObserver" in window)) {
+            revealElements.forEach((element) => element.classList.add("is-visible"))
+            return
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) {
+                        return
+                    }
+
+                    entry.target.classList.add("is-visible")
+                    observer.unobserve(entry.target)
+                })
+            },
+            { rootMargin: "0px 0px -12% 0px", threshold: 0.16 },
+        )
+
+        revealElements.forEach((element) => observer.observe(element))
+
+        return () => observer.disconnect()
+    }, [])
+
     const goToPreviousSlide = () => {
         setActiveSlide((current) => (current === 0 ? heroSlides.length - 1 : current - 1))
     }
@@ -227,7 +329,7 @@ export function HeroSection() {
         >
             <Image
                 src="/assets/images/hero-damaged-car.jpg"
-                alt=""
+                alt="Uszkodzony samochód w obsłudze APPRA Serwis"
                 fill
                 priority
                 sizes="100vw"
@@ -255,27 +357,33 @@ export function HeroSection() {
             <Container className={`relative z-10 flex min-h-[720px] items-center pt-40 md:pt-52 ${sectionContainer}`}>
                 <div className="relative min-h-[330px] w-full max-w-[650px] lg:ml-[120px]">
                     {heroSlides.map((slide, index) => (
-                        <div
-                            key={slide.title}
-                            className={[
-                                "absolute inset-0 flex flex-col justify-center transition-all duration-[950ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
-                                index === activeSlide ? "z-10 translate-y-0 opacity-100" : "pointer-events-none z-0 translate-y-4 opacity-0",
-                            ].join(" ")}
-                            aria-hidden={index !== activeSlide}
-                        >
-                            <h1 className="text-[40px] font-bold uppercase leading-[1.08] tracking-tight [text-shadow:0_5px_28px_rgba(0,0,0,0.58)] sm:text-[62px] lg:text-[72px]">
-                                {slide.title}
-                            </h1>
+                        (() => {
+                            const HeadingTag = index === 0 ? "h1" : "p"
+
+                            return (
+                                <div
+                                    key={slide.title}
+                                    className={[
+                                        "absolute inset-0 flex flex-col justify-center transition-all duration-[1100ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity,transform]",
+                                        index === activeSlide ? "z-10 translate-y-0 opacity-100" : "pointer-events-none z-0 translate-y-5 opacity-0",
+                                    ].join(" ")}
+                                    aria-hidden={index !== activeSlide}
+                                >
+                                    <HeadingTag className="text-[40px] font-bold uppercase leading-[1.08] tracking-tight [text-shadow:0_5px_28px_rgba(0,0,0,0.58)] sm:text-[62px] lg:text-[72px]">
+                                        {slide.title}
+                                    </HeadingTag>
                             <p className="mt-8 max-w-[650px] text-[18px] font-medium leading-8 text-white/95 [text-shadow:0_3px_18px_rgba(0,0,0,0.58)] sm:text-[19px]">
                                 {slide.description}
                             </p>
                             <a
                                 href={slide.href}
-                                className="mt-10 inline-flex h-[52px] w-fit items-center rounded-[5px] border border-white/10 bg-[#8C2626] px-9 text-sm font-bold text-white shadow-[0_18px_42px_rgba(140,38,38,0.36),0_8px_22px_rgba(0,0,0,0.24)] transition-all duration-[300ms] hover:-translate-y-0.5 hover:border-white/20 hover:bg-[#A83232] hover:shadow-[0_22px_52px_rgba(140,38,38,0.42),0_10px_26px_rgba(0,0,0,0.28)] focus:outline-none focus:ring-2 focus:ring-white/80 focus:ring-offset-2 focus:ring-offset-[#1F1F21]"
+                                className="mt-10 inline-flex h-[52px] w-fit items-center rounded-[8px] border border-white/10 bg-[#8C2626] px-9 text-sm font-bold text-white shadow-[0_18px_42px_rgba(140,38,38,0.36),0_8px_22px_rgba(0,0,0,0.24)] transition-all duration-[300ms] hover:-translate-y-0.5 hover:border-white/20 hover:bg-[#6F1D1D] hover:shadow-[0_22px_52px_rgba(140,38,38,0.42),0_10px_26px_rgba(0,0,0,0.28)] focus:outline-none focus:ring-2 focus:ring-white/80 focus:ring-offset-2 focus:ring-offset-[#1F1F21]"
                             >
                                 {slide.cta}
                             </a>
-                        </div>
+                                </div>
+                            )
+                        })()
                     ))}
                 </div>
             </Container>
@@ -284,7 +392,7 @@ export function HeroSection() {
                     <button
                         key={slide.title}
                         type="button"
-                        aria-label={`Przejdź do slajdu ${index + 1}`}
+                        aria-label={`Przejdź do slajdu ${index + 1}: ${slide.title}`}
                         aria-current={index === activeSlide}
                         onClick={() => setActiveSlide(index)}
                         className={[
@@ -403,37 +511,41 @@ export function OfferSection() {
                                     }
                                 }}
                                 className={[
-                                    "relative min-h-[190px] scroll-mt-24 overflow-hidden rounded-[10px] bg-[#1F1F21] text-white shadow-[0_12px_34px_rgba(0,0,0,0.14)] transition-[transform,box-shadow] duration-[250ms]",
-                                    isActive ? "-translate-y-0.5 shadow-[0_18px_46px_rgba(0,0,0,0.20)]" : "translate-y-0",
+                                    "relative min-h-[250px] scroll-mt-24 overflow-hidden rounded-[10px] bg-[#1F1F21] text-white shadow-[0_12px_34px_rgba(0,0,0,0.14)] transition-[transform,box-shadow] duration-[250ms]",
+                                    isActive ? "-translate-y-0.5 shadow-[0_20px_50px_rgba(0,0,0,0.22)]" : "translate-y-0",
                                 ].join(" ")}
                             >
                                 <Image
                                     src={item.image}
-                                    alt=""
+                                    alt={`${item.title} - APPRA Serwis`}
                                     fill
+                                    loading="lazy"
                                     sizes="(min-width: 768px) 33vw, 100vw"
                                     className={[
                                         "object-cover transition-[opacity,transform] duration-[350ms] ease-out",
                                         isActive ? "scale-[1.025] opacity-[0.82]" : "scale-100 opacity-[0.72]",
                                     ].join(" ")}
                                 />
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/78 via-black/28 to-transparent" />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/88 via-black/42 to-black/10" />
                                 <button
                                     type="button"
                                     aria-expanded={isExpanded}
                                     aria-controls={`${item.id}-details`}
                                     onClick={() => setExpandedOfferId(isExpanded ? null : item.id)}
-                                    className="relative z-10 flex min-h-[190px] w-full flex-col justify-end p-7 text-left"
+                                    className="relative z-10 flex min-h-[250px] w-full flex-col justify-end p-7 text-left"
                                 >
-                                    <Icon className="mb-4 size-8 text-white/90" />
-                                    <h3 className="min-h-[58px] max-w-[260px] text-[24px] font-bold leading-tight">{item.title}</h3>
-                                    <span
-                                        className={[
-                                            "mt-5 flex size-10 shrink-0 items-center justify-center rounded-full bg-[#8C2626] shadow-[0_8px_18px_rgba(0,0,0,0.20)] transition-all duration-[250ms]",
-                                            isActive ? "-translate-y-0.5 bg-[#A83232]" : "translate-y-0",
-                                        ].join(" ")}
-                                    >
-                                        <ArrowRightIcon className="size-5" />
+                                    <Icon className="mb-4 size-8 text-white" />
+                                    <h3 className="min-h-[58px] max-w-[260px] text-[24px] font-bold leading-tight [text-shadow:0_3px_18px_rgba(0,0,0,0.55)]">{item.title}</h3>
+                                    <span className="mt-6 inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.16em] text-white/90">
+                                        Dowiedz się więcej
+                                        <span
+                                            className={[
+                                                "flex size-10 shrink-0 items-center justify-center rounded-full bg-[#8C2626] shadow-[0_8px_18px_rgba(0,0,0,0.20)] transition-all duration-[250ms]",
+                                                isActive ? "-translate-y-0.5 bg-[#A83232]" : "translate-y-0",
+                                            ].join(" ")}
+                                        >
+                                            <ArrowRightIcon className="size-5" />
+                                        </span>
                                     </span>
                                 </button>
                                 <div
@@ -460,8 +572,14 @@ export function OfferSection() {
 
 export function ContactSection() {
     const [isFormOpen, setIsFormOpen] = useState(false)
-    const [isSent, setIsSent] = useState(false)
+    const [formError, setFormError] = useState<string | null>(null)
+    const [formNotice, setFormNotice] = useState<string | null>(null)
+    const [hasTriedSubmit, setHasTriedSubmit] = useState(false)
+    const [invalidFields, setInvalidFields] = useState<RequiredContactField[]>([])
     const formPanelRef = useRef<HTMLDivElement | null>(null)
+    const hasFieldError = (field: RequiredContactField) => hasTriedSubmit && invalidFields.includes(field)
+    const getFieldClassName = (field: RequiredContactField, baseClassName = formInputClassName) =>
+        [baseClassName, hasFieldError(field) ? formFieldErrorClassName : undefined].filter(Boolean).join(" ")
 
     const openFormAndScroll = () => {
         setIsFormOpen(true)
@@ -511,7 +629,63 @@ export function ContactSection() {
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault()
-        setIsSent(true)
+        const {
+            fullName,
+            phone,
+            email,
+            vehicle,
+            registrationNumber,
+            caseType,
+            description,
+            preferredContact,
+            invalidFields,
+        } = readContactForm(event.currentTarget)
+
+        setHasTriedSubmit(true)
+        setInvalidFields(invalidFields)
+        setFormNotice(null)
+
+        if (invalidFields.length > 0) {
+            setFormError(formValidationMessage)
+            return
+        }
+
+        setFormError(null)
+
+        const subject = "Zgłoszenie szkody / naprawy - APPRA Serwis"
+        const body = [
+            "Zgłoszenie ze strony APPRA Serwis",
+            "",
+            `Imię i nazwisko: ${fullName}`,
+            `Telefon: ${phone}`,
+            `E-mail: ${email}`,
+            `Marka i model pojazdu: ${vehicle}`,
+            `Numer rejestracyjny: ${registrationNumber}`,
+            `Rodzaj sprawy: ${caseType}`,
+            `Preferowana forma kontaktu: ${preferredContact}`,
+            "",
+            "Opis sprawy:",
+            description,
+            "",
+            "Zgoda RODO: TAK",
+        ].join("\n")
+
+        setFormNotice("Przygotowano wiadomość e-mail w programie pocztowym.")
+        window.location.href = `mailto:serwis@appra.eu?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    }
+
+    const handleFormChange = (event: FormEvent<HTMLFormElement>) => {
+        if (formNotice) {
+            setFormNotice(null)
+        }
+
+        if (!hasTriedSubmit) {
+            return
+        }
+
+        const { invalidFields } = readContactForm(event.currentTarget)
+        setInvalidFields(invalidFields)
+        setFormError(invalidFields.length > 0 ? formValidationMessage : null)
     }
 
     return (
@@ -541,162 +715,253 @@ export function ContactSection() {
                     ].join(" ")}
                 >
                     <div className="overflow-hidden">
-                        <div className="grid gap-6 lg:grid-cols-[1.35fr_0.65fr]">
-                            <form
-                                onSubmit={handleSubmit}
-                                className="rounded-[8px] border border-[#8C2626]/20 bg-white p-6 shadow-[0_16px_42px_rgba(0,0,0,0.10)] md:p-8"
-                            >
-                                <div className="grid gap-5 md:grid-cols-2">
-                                    <label className="block">
-                                        <span className="text-sm font-bold text-[#222222]">Imię i nazwisko</span>
-                                        <input
-                                            name="name"
-                                            required
-                                            className="mt-2 h-12 w-full rounded-[5px] border border-[#777777]/25 bg-[#F5F5F5] px-4 text-base text-[#222222] outline-none transition-colors focus:border-[#8C2626] focus:bg-white"
-                                        />
-                                    </label>
-                                    <label className="block">
-                                        <span className="text-sm font-bold text-[#222222]">Telefon</span>
-                                        <input
-                                            name="phone"
-                                            type="tel"
-                                            required
-                                            className="mt-2 h-12 w-full rounded-[5px] border border-[#777777]/25 bg-[#F5F5F5] px-4 text-base text-[#222222] outline-none transition-colors focus:border-[#8C2626] focus:bg-white"
-                                        />
-                                    </label>
-                                    <label className="block">
-                                        <span className="text-sm font-bold text-[#222222]">E-mail</span>
-                                        <input
-                                            name="email"
-                                            type="email"
-                                            required
-                                            className="mt-2 h-12 w-full rounded-[5px] border border-[#777777]/25 bg-[#F5F5F5] px-4 text-base text-[#222222] outline-none transition-colors focus:border-[#8C2626] focus:bg-white"
-                                        />
-                                    </label>
-                                    <label className="block">
-                                        <span className="text-sm font-bold text-[#222222]">Temat</span>
-                                        <input
-                                            name="subject"
-                                            required
-                                            className="mt-2 h-12 w-full rounded-[5px] border border-[#777777]/25 bg-[#F5F5F5] px-4 text-base text-[#222222] outline-none transition-colors focus:border-[#8C2626] focus:bg-white"
-                                        />
-                                    </label>
-                                    <label className="block md:col-span-2">
-                                        <span className="text-sm font-bold text-[#222222]">Wiadomość</span>
-                                        <textarea
-                                            name="message"
-                                            rows={5}
-                                            required
-                                            className="mt-2 w-full resize-y rounded-[5px] border border-[#777777]/25 bg-[#F5F5F5] px-4 py-3 text-base text-[#222222] outline-none transition-colors focus:border-[#8C2626] focus:bg-white"
-                                        />
-                                    </label>
-                                    <label className="flex items-start gap-3 md:col-span-2">
-                                        <input
-                                            name="consent"
-                                            type="checkbox"
-                                            required
-                                            className="mt-1 size-4 rounded border-[#777777]/40 accent-[#8C2626]"
-                                        />
-                                        <span className="text-sm font-medium leading-6 text-[#222222]">
-                                            Wyrażam zgodę na kontakt w celu obsługi zgłoszenia.
-                                        </span>
-                                    </label>
-                                    <label className="flex items-start gap-3 md:col-span-2">
-                                        <input
-                                            name="privacyConsent"
-                                            type="checkbox"
-                                            required
-                                            className="mt-1 size-4 rounded border-[#777777]/40 accent-[#8C2626]"
-                                        />
-                                        <span className="text-sm font-medium leading-6 text-[#222222]">
-                                            Wyrażam zgodę na przetwarzanie moich danych osobowych zgodnie z{" "}
-                                            <a
-                                                href="/polityka-prywatnosci/"
-                                                className="font-bold text-[#8C2626] underline-offset-4 hover:underline"
-                                            >
-                                                Polityką Prywatności
-                                            </a>
-                                            .
-                                        </span>
-                                    </label>
-                                </div>
-                                <button
-                                    type="submit"
-                                    className="mt-6 inline-flex h-11 items-center rounded-[5px] bg-[#8C2626] px-8 text-sm font-bold text-white transition-all duration-[250ms] hover:-translate-y-0.5 hover:bg-[#A83232]"
-                                >
-                                    Wyślij wiadomość
-                                </button>
-                                {isSent && (
-                                    <p className="mt-5 rounded-[5px] border border-[#8C2626]/25 bg-[#8C2626]/10 px-4 py-3 text-sm font-semibold text-[#222222]">
-                                        Dziękujemy. Formularz został przygotowany do integracji z systemem APPRA.
+                        <div className="overflow-hidden rounded-[24px] border border-[#8C2626]/15 bg-white shadow-[0_26px_80px_rgba(31,31,33,0.16)]">
+                            <div className="grid lg:grid-cols-[0.42fr_0.58fr]">
+                                <aside id="dane-kontaktowe" className="scroll-mt-24 bg-[#1F1F21] p-6 text-white md:p-8 lg:p-10">
+                                    <p className="text-xs font-extrabold uppercase tracking-[0.24em] text-[#D94444]">Kontakt z APPRA</p>
+                                    <h3 className="mt-4 text-[32px] font-bold leading-tight md:text-[38px]">Zgłoś szkodę lub naprawę</h3>
+                                    <p className="mt-5 text-[16px] font-medium leading-7 text-white/78">
+                                        Opisz sprawę, a skontaktujemy się z Tobą w celu ustalenia dalszych kroków.
                                     </p>
-                                )}
-                            </form>
-                            <div id="dane-kontaktowe" className="grid scroll-mt-24 gap-4">
-                                {contactCards.map((card) => {
-                                    const Icon = card.icon
-                                    const content = (
-                                        <>
-                                            <Icon className="size-7 shrink-0 text-[#8C2626]" />
-                                            <div>
-                                                <h3 className="text-sm font-bold uppercase tracking-wide text-[#222222]">{card.title}</h3>
-                                                <p className={["mt-2 whitespace-pre-line text-[15px] font-medium leading-6", card.accent ? "text-[#8C2626]" : "text-[#222222]"].join(" ")}>
-                                                    {card.value}
-                                                </p>
-                                            </div>
-                                        </>
-                                    )
 
-                                    if (card.href) {
-                                        return (
-                                            <a
-                                                key={card.title}
-                                                href={card.href}
-                                                className="flex gap-4 rounded-[8px] border border-[#8C2626]/15 bg-white p-5 shadow-[0_10px_26px_rgba(0,0,0,0.06)] transition-all duration-[250ms] hover:-translate-y-0.5 hover:border-[#8C2626]/35"
-                                            >
-                                                {content}
-                                            </a>
-                                        )
-                                    }
+                                    <div className="mt-8 divide-y divide-white/10 rounded-[18px] border border-white/10 bg-white/[0.06]">
+                                        {contactCards.map((card) => {
+                                            const Icon = card.icon
+                                            const rows = "rows" in card ? card.rows : undefined
+                                            const content = (
+                                                <>
+                                                    <Icon className="mt-1 size-6 shrink-0 text-[#D94444]" />
+                                                    <div className="min-w-0 flex-1">
+                                                        <h4 className="text-xs font-extrabold uppercase tracking-[0.16em] text-white/52">{card.title}</h4>
+                                                        {rows ? (
+                                                            <div className="mt-3 grid gap-2 text-sm font-semibold leading-6 text-white">
+                                                                {rows.map((row) => (
+                                                                    <div key={row.label} className="grid gap-1 sm:grid-cols-[1fr_auto] sm:gap-4">
+                                                                        <span className="text-white/72">{row.label}</span>
+                                                                        <span>{row.value}</span>
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        ) : (
+                                                            <p className="mt-2 whitespace-pre-line text-[15px] font-semibold leading-6 text-white">{card.value}</p>
+                                                        )}
+                                                    </div>
+                                                </>
+                                            )
 
-                                    return (
-                                        <div
-                                            key={card.title}
-                                            className="flex gap-4 rounded-[8px] border border-[#8C2626]/15 bg-white p-5 shadow-[0_10px_26px_rgba(0,0,0,0.06)]"
-                                        >
-                                            {content}
-                                        </div>
-                                    )
-                                })}
-                                <div className="rounded-[8px] border border-[#8C2626]/20 bg-white p-5 shadow-[0_10px_26px_rgba(0,0,0,0.06)]">
-                                    <h3 className="text-sm font-extrabold uppercase tracking-wide text-[#8C2626]">Nasza lokalizacja</h3>
-                                    <p className="mt-3 whitespace-pre-line text-[15px] font-semibold leading-6 text-[#222222]">
-                                        APPRA Serwis{"\n"}ul. Chwarznieńska 140{"\n"}81-601 Gdynia
-                                    </p>
-                                    <div className="mt-5 grid gap-5 sm:grid-cols-[1fr_auto] sm:items-center">
-                                        <a
-                                            href={mapsUrl}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            aria-label="Wyznacz trasę do APPRA Serwis w Google Maps"
-                                            className="inline-flex h-11 w-fit items-center rounded-[5px] bg-[#8C2626] px-5 text-sm font-bold text-white transition-all duration-[250ms] hover:-translate-y-0.5 hover:bg-[#A83232] focus:outline-none focus:ring-2 focus:ring-[#8C2626] focus:ring-offset-2"
-                                        >
-                                            📍 Wyznacz trasę
-                                        </a>
-                                        <div className="w-fit rounded-[8px] border border-[#777777]/15 bg-[#F5F5F5] p-3 text-center">
-                                            <Image
-                                                src="/assets/images/appra-maps-qr.svg"
-                                                alt="Kod QR prowadzący do lokalizacji APPRA Serwis w Google Maps"
-                                                width={132}
-                                                height={132}
-                                                className="mx-auto rounded-[5px]"
-                                            />
-                                            <p className="mt-3 text-xs font-semibold leading-5 text-[#222222]">
-                                                Zeskanuj telefonem,<br />aby rozpocząć nawigację.
-                                            </p>
-                                        </div>
+                                            if (card.href) {
+                                                return (
+                                                    <a key={card.title} href={card.href} className="flex gap-4 p-5 transition-colors duration-[220ms] hover:bg-white/[0.06]">
+                                                        {content}
+                                                    </a>
+                                                )
+                                            }
+
+                                            return (
+                                                <div key={card.title} className="flex gap-4 p-5">
+                                                    {content}
+                                                </div>
+                                            )
+                                        })}
                                     </div>
-                                </div>
+
+                                    <div className="mt-8 grid gap-4">
+                                        {contactHighlights.map((item) => {
+                                            const Icon = item.icon
+                                            return (
+                                                <div key={item.title} className="flex gap-4">
+                                                    <span className="flex size-11 shrink-0 items-center justify-center rounded-[14px] bg-[#8C2626] text-white">
+                                                        <Icon className="size-5" />
+                                                    </span>
+                                                    <span>
+                                                        <span className="block text-sm font-bold text-white">{item.title}</span>
+                                                        <span className="mt-1 block text-sm font-medium leading-6 text-white/64">{item.description}</span>
+                                                    </span>
+                                                </div>
+                                            )
+                                        })}
+                                    </div>
+
+                                    <a
+                                        href={mapsUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="mt-8 inline-flex h-12 items-center justify-center rounded-[14px] border border-white/20 px-6 text-sm font-extrabold uppercase tracking-[0.08em] text-white transition-colors duration-[220ms] hover:border-[#D94444] hover:bg-[#8C2626]"
+                                    >
+                                        Wyznacz trasę
+                                    </a>
+                                </aside>
+
+                                <form
+                                    onSubmit={handleSubmit}
+                                    onChange={handleFormChange}
+                                    noValidate
+                                    className="bg-white p-6 md:p-8 lg:p-10"
+                                >
+                                    <div className="mb-8">
+                                        <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#8C2626]">Formularz zgłoszenia</p>
+                                        <h3 className="mt-3 text-[28px] font-bold leading-tight text-[#222222] md:text-[34px]">Zostaw dane do kontaktu</h3>
+                                        <p className="mt-4 max-w-2xl text-[15px] font-medium leading-7 text-[#777777]">
+                                            Uzupełnij krótki formularz. Wiadomość zostanie przygotowana w Twoim programie pocztowym.
+                                        </p>
+                                    </div>
+
+                                    <div className="grid gap-x-5 gap-y-6 md:grid-cols-2">
+                                        <label className="block">
+                                            <span className="text-sm font-extrabold text-[#222222]">Imię i nazwisko</span>
+                                            <input
+                                                name="fullName"
+                                                required
+                                                autoComplete="name"
+                                                placeholder="Jan Kowalski"
+                                                aria-invalid={hasFieldError("fullName")}
+                                                className={getFieldClassName("fullName")}
+                                            />
+                                        </label>
+                                        <label className="block">
+                                            <span className="text-sm font-extrabold text-[#222222]">Telefon</span>
+                                            <input
+                                                name="phone"
+                                                type="tel"
+                                                required
+                                                autoComplete="tel"
+                                                placeholder="+48 500 100 200"
+                                                aria-invalid={hasFieldError("phone")}
+                                                className={getFieldClassName("phone")}
+                                            />
+                                        </label>
+                                        <label className="block">
+                                            <span className="text-sm font-extrabold text-[#222222]">E-mail</span>
+                                            <input
+                                                name="email"
+                                                type="email"
+                                                required
+                                                autoComplete="email"
+                                                placeholder="adres@email.pl"
+                                                aria-invalid={hasFieldError("email")}
+                                                className={getFieldClassName("email")}
+                                            />
+                                        </label>
+                                        <label className="block">
+                                            <span className="text-sm font-extrabold text-[#222222]">Marka i model pojazdu</span>
+                                            <input
+                                                name="vehicle"
+                                                required
+                                                autoComplete="off"
+                                                placeholder="np. Toyota Corolla"
+                                                aria-invalid={hasFieldError("vehicle")}
+                                                className={getFieldClassName("vehicle")}
+                                            />
+                                        </label>
+                                        <label className="block">
+                                            <span className="text-sm font-extrabold text-[#222222]">Numer rejestracyjny</span>
+                                            <input
+                                                name="registrationNumber"
+                                                required
+                                                autoComplete="off"
+                                                placeholder="np. GA 12345"
+                                                aria-invalid={hasFieldError("registrationNumber")}
+                                                className={getFieldClassName("registrationNumber")}
+                                            />
+                                        </label>
+                                        <label className="block">
+                                            <span className="text-sm font-extrabold text-[#222222]">Rodzaj sprawy</span>
+                                            <select
+                                                name="caseType"
+                                                required
+                                                aria-invalid={hasFieldError("caseType")}
+                                                className={getFieldClassName("caseType")}
+                                                defaultValue=""
+                                            >
+                                                <option value="" disabled>Wybierz rodzaj sprawy</option>
+                                                <option value="szkoda komunikacyjna">szkoda komunikacyjna</option>
+                                                <option value="naprawa powypadkowa">naprawa powypadkowa</option>
+                                                <option value="oględziny">oględziny</option>
+                                                <option value="pojazd zastępczy">pojazd zastępczy</option>
+                                                <option value="inna sprawa">inna sprawa</option>
+                                            </select>
+                                        </label>
+                                        <label className="block md:col-span-2">
+                                            <span className="text-sm font-extrabold text-[#222222]">Opis sprawy</span>
+                                            <textarea
+                                                name="description"
+                                                rows={5}
+                                                required
+                                                placeholder="Opisz krótko sytuację, uszkodzenia lub zakres naprawy."
+                                                aria-invalid={hasFieldError("description")}
+                                                className={getFieldClassName("description", formTextareaClassName)}
+                                            />
+                                        </label>
+                                        <fieldset className="md:col-span-2">
+                                            <legend className="text-sm font-extrabold text-[#222222]">Preferowana forma kontaktu</legend>
+                                            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                                                <label className="flex min-h-14 items-center gap-3 rounded-[14px] border border-[#777777]/20 bg-[#F7F4F2] px-4 text-sm font-bold text-[#222222] transition-colors hover:border-[#8C2626]/35 hover:bg-white">
+                                                    <input
+                                                        name="preferredContact"
+                                                        type="radio"
+                                                        value="telefon"
+                                                        defaultChecked
+                                                        className="size-4 accent-[#8C2626]"
+                                                    />
+                                                    telefon
+                                                </label>
+                                                <label className="flex min-h-14 items-center gap-3 rounded-[14px] border border-[#777777]/20 bg-[#F7F4F2] px-4 text-sm font-bold text-[#222222] transition-colors hover:border-[#8C2626]/35 hover:bg-white">
+                                                    <input
+                                                        name="preferredContact"
+                                                        type="radio"
+                                                        value="e-mail"
+                                                        className="size-4 accent-[#8C2626]"
+                                                    />
+                                                    e-mail
+                                                </label>
+                                            </div>
+                                        </fieldset>
+                                        <label
+                                            className={[
+                                                "flex items-start gap-3 rounded-[14px] border border-[#777777]/20 bg-[#F7F4F2] p-5 md:col-span-2",
+                                                hasFieldError("rodoConsent") ? formFieldErrorClassName : undefined,
+                                            ].filter(Boolean).join(" ")}
+                                        >
+                                            <input
+                                                name="rodoConsent"
+                                                type="checkbox"
+                                                aria-invalid={hasFieldError("rodoConsent")}
+                                                className="mt-1 size-4 shrink-0 rounded border-[#777777]/40 accent-[#8C2626]"
+                                            />
+                                            <span className="text-sm font-medium leading-6 text-[#222222]">
+                                                Wyrażam zgodę RODO na kontakt i przetwarzanie danych w celu obsługi zgłoszenia zgodnie z{" "}
+                                                <a
+                                                    href="/polityka-prywatnosci/"
+                                                    className="font-bold text-[#8C2626] underline-offset-4 hover:underline"
+                                                >
+                                                    Polityką Prywatności
+                                                </a>
+                                                .
+                                            </span>
+                                        </label>
+                                    </div>
+
+                                    <button
+                                        type="submit"
+                                        className="mt-8 inline-flex h-14 w-full items-center justify-center gap-3 rounded-[14px] bg-[#8C2626] px-9 text-base font-extrabold text-white shadow-[0_16px_34px_rgba(140,38,38,0.28)] transition-all duration-[250ms] hover:-translate-y-0.5 hover:bg-[#6F1D1D] hover:shadow-[0_20px_42px_rgba(140,38,38,0.34)] focus:outline-none focus:ring-2 focus:ring-[#8C2626]/45 focus:ring-offset-2"
+                                    >
+                                        Wyślij zgłoszenie
+                                        <ArrowRightIcon className="size-5" />
+                                    </button>
+                                    <p className="mt-5 text-center text-sm font-medium leading-6 text-[#222222]">
+                                        Po otrzymaniu zgłoszenia skontaktujemy się z Tobą, aby omówić dalsze kroki i ustalić dogodny termin.
+                                    </p>
+                                    {hasTriedSubmit && formError && (
+                                        <p id="contact-form-error" className="mt-5 rounded-[12px] border border-[#8C2626]/30 bg-[#8C2626]/10 px-4 py-3 text-sm font-semibold text-[#8C2626]" role="alert">
+                                            {formError}
+                                        </p>
+                                    )}
+                                    {formNotice && (
+                                        <p className="mt-5 rounded-[12px] border border-[#8C2626]/25 bg-[#8C2626]/10 px-4 py-3 text-sm font-semibold text-[#222222]" aria-live="polite">
+                                            {formNotice}
+                                        </p>
+                                    )}
+                                </form>
                             </div>
                         </div>
                     </div>
@@ -708,26 +973,24 @@ export function ContactSection() {
 
 export function ClientIndustrySection() {
     return (
-        <section className="landing-reveal bg-[#F5F5F5] py-14 text-[#222222]">
+        <section className="landing-reveal bg-[#F5F5F5] py-16 text-[#222222] md:py-20">
             <Container className={sectionContainer}>
-                <div className="grid gap-8 lg:grid-cols-[0.42fr_0.58fr] lg:items-center">
-                    <div>
-                        <SectionLabel>Branża naszych klientów</SectionLabel>
-                        <p className="max-w-[650px] text-[16px] font-medium leading-7">
-                            Obsługujemy klientów indywidualnych, firmy, floty oraz podmioty współpracujące z towarzystwami ubezpieczeniowymi. Naszym celem jest szybka, przejrzysta i skuteczna realizacja naprawy.
-                        </p>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-                        {clientGroups.map((group) => {
-                            const Icon = group.icon
-                            return (
-                                <div key={group.title} className="rounded-[10px] border border-[#777777]/20 bg-white p-6 text-center shadow-[0_10px_26px_rgba(0,0,0,0.06)] transition-all duration-[250ms] hover:-translate-y-1 hover:border-[#8C2626]/35 hover:shadow-[0_16px_36px_rgba(0,0,0,0.10)]">
-                                    <Icon className="mx-auto size-11 text-[#8C2626]" />
-                                    <p className="mt-4 text-sm font-extrabold uppercase leading-5">{group.title}</p>
-                                </div>
-                            )
-                        })}
-                    </div>
+                <div className="mx-auto max-w-3xl text-center">
+                    <SectionLabel>Branża naszych klientów</SectionLabel>
+                    <p className="mx-auto max-w-[650px] text-[16px] font-medium leading-7">
+                        Obsługujemy klientów indywidualnych, firmy, floty oraz podmioty współpracujące z towarzystwami ubezpieczeniowymi. Naszym celem jest szybka, przejrzysta i skuteczna realizacja naprawy.
+                    </p>
+                </div>
+                <div className="mx-auto mt-10 grid max-w-5xl grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+                    {clientGroups.map((group) => {
+                        const Icon = group.icon
+                        return (
+                            <div key={group.title} className="flex min-h-[150px] flex-col items-center justify-center rounded-[10px] border border-[#777777]/20 bg-white p-5 text-center shadow-[0_10px_26px_rgba(0,0,0,0.06)] transition-all duration-[250ms] hover:-translate-y-1 hover:border-[#8C2626]/35 hover:shadow-[0_16px_36px_rgba(0,0,0,0.10)] md:min-h-[168px] md:p-6">
+                                <Icon className="mx-auto size-11 text-[#8C2626]" />
+                                <p className="mt-4 w-full text-center text-sm font-extrabold uppercase leading-5">{group.title}</p>
+                            </div>
+                        )
+                    })}
                 </div>
             </Container>
         </section>

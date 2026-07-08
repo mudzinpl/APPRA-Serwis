@@ -1,20 +1,19 @@
 import { type Metadata } from 'next'
-import { config } from '@fortawesome/fontawesome-svg-core'
-import '@fortawesome/fontawesome-svg-core/styles.css'
-config.autoAddCss = false
 
 import '@/_styles/tailwind.css'
 
-const siteName = 'APPRA'
-const siteDescription = 'APPRA Serwis w Gdyni zapewnia kompleksową obsługę szkód komunikacyjnych, napraw powypadkowych, formalności z ubezpieczycielem i samochodów zastępczych.'
+const siteName = 'APPRA Serwis'
+const siteDescription = 'APPRA Serwis Gdynia: naprawy powypadkowe, bezgotówkowa likwidacja szkód, obsługa formalności z ubezpieczycielem i samochody zastępcze.'
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://appra.eu'
+const canonicalUrl = siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`
 const siteImage = '/assets/images/hero-damaged-car.jpg'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  applicationName: siteName,
   title: {
     template: `%s | ${siteName}`,
-    default: `${siteName} Serwis - naprawy powypadkowe i likwidacja szkód Gdynia`,
+    default: `${siteName} Gdynia - naprawy powypadkowe i likwidacja szkód`,
   },
   description: siteDescription,
   keywords: [
@@ -40,9 +39,9 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'pl_PL',
-    url: siteUrl,
+    url: canonicalUrl,
     siteName: siteName,
-    title: `${siteName} Serwis - naprawy powypadkowe i likwidacja szkód Gdynia`,
+    title: `${siteName} Gdynia - naprawy powypadkowe i likwidacja szkód`,
     description: siteDescription,
     images: [
       {
@@ -55,7 +54,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${siteName} Serwis - naprawy powypadkowe i likwidacja szkód Gdynia`,
+    title: `${siteName} Gdynia - naprawy powypadkowe i likwidacja szkód`,
     description: siteDescription,
     images: [siteImage],
   },
@@ -76,7 +75,7 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: siteUrl,
+    canonical: canonicalUrl,
   },
   category: 'automotive',
 }

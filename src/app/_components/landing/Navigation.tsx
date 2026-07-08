@@ -42,27 +42,19 @@ export function Navigation() {
     return (
         <header
             className={[
-                "sticky top-0 z-50 w-full border-b border-[#E6E6E6] bg-white text-[#222222] transition-all duration-[320ms] ease-out",
+                "sticky top-0 z-50 w-full border-b border-[#E6E6E6] bg-white text-[#222222] transition-shadow duration-[320ms] ease-out",
                 isScrolled ? "shadow-[0_8px_28px_rgba(0,0,0,0.10)]" : "shadow-[0_10px_30px_rgba(0,0,0,0.06)]",
             ].join(" ")}
         >
             <Container className="max-w-[1240px] px-4 md:px-6 lg:px-6">
-                <nav
-                    className={[
-                        "flex items-center justify-between transition-[height] duration-[320ms] ease-out",
-                        isScrolled ? "h-[70px]" : "h-[88px]",
-                    ].join(" ")}
-                >
+                <nav className="flex h-[84px] items-center justify-between lg:h-[96px]">
                     <div className="flex min-w-0 items-center">
-                        <a href="#home" aria-label="APPRA - strona główna" className="inline-flex">
-                            <AppraLogo
-                                className={[
-                                    "transition-all duration-[320ms] ease-out",
-                                    isScrolled
-                                        ? "[&>img]:max-h-[46px] [&>img]:max-w-[176px]"
-                                        : "[&>img]:max-h-[58px] [&>img]:max-w-[222px]",
-                                ].join(" ")}
-                            />
+                        <a
+                            href="#home"
+                            aria-label="APPRA - strona główna"
+                            className="inline-flex min-h-16 items-center rounded-[4px] py-2 pr-4 focus:outline-none focus:ring-2 focus:ring-[#8C2626]/45 focus:ring-offset-2 focus:ring-offset-white lg:min-h-[84px]"
+                        >
+                            <AppraLogo className="[&>img]:max-h-[64px] [&>img]:max-w-[190px] sm:[&>img]:max-h-[70px] sm:[&>img]:max-w-[214px] lg:[&>img]:max-h-[75px] lg:[&>img]:max-w-[230px]" />
                         </a>
                     </div>
                     <div className="hidden items-center gap-8 lg:flex">
