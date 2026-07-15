@@ -4,3 +4,6 @@ node_modules/
 *.tsbuildinfo
 .env*
 !.env.example
+APPRA-Serwis-*.zip
+APPRA-AKTUALIZACJA-IKONY.zip
+_next-ZAWARTOSC.zip

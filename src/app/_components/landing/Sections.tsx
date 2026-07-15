@@ -57,13 +57,13 @@ function readContactForm(form: HTMLFormElement) {
     const hasRodoConsent = formData.get("rodoConsent") === "on"
     const invalidFields: RequiredContactField[] = []
 
-    if (!fullName) invalidFields.push("fullName")
-    if (!phone) invalidFields.push("phone")
-    if (!email) invalidFields.push("email")
-    if (!vehicle) invalidFields.push("vehicle")
-    if (!registrationNumber) invalidFields.push("registrationNumber")
+    if (!fullName || fullName.length > 120) invalidFields.push("fullName")
+    if (!phone || phone.length > 40) invalidFields.push("phone")
+    if (!email || email.length > 190 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) invalidFields.push("email")
+    if (!vehicle || vehicle.length > 120) invalidFields.push("vehicle")
+    if (!registrationNumber || registrationNumber.length > 30) invalidFields.push("registrationNumber")
     if (!caseType) invalidFields.push("caseType")
-    if (!description) invalidFields.push("description")
+    if (!description || description.length > 3000) invalidFields.push("description")
     if (!hasRodoConsent) invalidFields.push("rodoConsent")
 
     return {
@@ -574,6 +574,7 @@ export function ContactSection() {
     const [isFormOpen, setIsFormOpen] = useState(false)
     const [formError, setFormError] = useState<string | null>(null)
     const [formNotice, setFormNotice] = useState<string | null>(null)
+    const [isSubmitting, setIsSubmitting] = useState(false)
     const [hasTriedSubmit, setHasTriedSubmit] = useState(false)
     const [invalidFields, setInvalidFields] = useState<RequiredContactField[]>([])
     const formPanelRef = useRef<HTMLDivElement | null>(null)
@@ -627,19 +628,10 @@ export function ContactSection() {
         return () => document.removeEventListener("pointerdown", handleOutsideClick)
     }, [isFormOpen])
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault()
-        const {
-            fullName,
-            phone,
-            email,
-            vehicle,
-            registrationNumber,
-            caseType,
-            description,
-            preferredContact,
-            invalidFields,
-        } = readContactForm(event.currentTarget)
+        const form = event.currentTarget
+        const { invalidFields } = readContactForm(form)
 
         setHasTriedSubmit(true)
         setInvalidFields(invalidFields)
@@ -651,31 +643,37 @@ export function ContactSection() {
         }
 
         setFormError(null)
+        setIsSubmitting(true)
+        setFormNotice("Trwa wysyłanie wiadomości…")
 
-        const subject = "Zgłoszenie szkody / naprawy - APPRA Serwis"
-        const body = [
-            "Zgłoszenie ze strony APPRA Serwis",
-            "",
-            `Imię i nazwisko: ${fullName}`,
-            `Telefon: ${phone}`,
-            `E-mail: ${email}`,
-            `Marka i model pojazdu: ${vehicle}`,
-            `Numer rejestracyjny: ${registrationNumber}`,
-            `Rodzaj sprawy: ${caseType}`,
-            `Preferowana forma kontaktu: ${preferredContact}`,
-            "",
-            "Opis sprawy:",
-            description,
-            "",
-            "Zgoda RODO: TAK",
-        ].join("\n")
+        try {
+            const response = await fetch("./contact.php", {
+                method: "POST",
+                headers: {
+                    Accept: "application/json",
+                    "X-Requested-With": "XMLHttpRequest",
+                },
+                body: new FormData(form),
+            })
+            const result = (await response.json().catch(() => null)) as { success?: boolean } | null
 
-        setFormNotice("Przygotowano wiadomość e-mail w programie pocztowym.")
-        window.location.href = `mailto:serwis@appra.eu?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+            if (!response.ok || !result?.success) {
+                throw new Error("Contact form request failed")
+            }
+
+            form.reset()
+            setHasTriedSubmit(false)
+            setInvalidFields([])
+            setFormNotice("Wiadomość została wysłana.")
+        } catch {
+            setFormNotice("Nie udało się wysłać wiadomości. Spróbuj ponownie później.")
+        } finally {
+            setIsSubmitting(false)
+        }
     }
 
     const handleFormChange = (event: FormEvent<HTMLFormElement>) => {
-        if (formNotice) {
+        if (formNotice && !isSubmitting) {
             setFormNotice(null)
         }
 
@@ -802,7 +800,7 @@ export function ContactSection() {
                                         <p className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#8C2626]">Formularz zgłoszenia</p>
                                         <h3 className="mt-3 text-[28px] font-bold leading-tight text-[#222222] md:text-[34px]">Zostaw dane do kontaktu</h3>
                                         <p className="mt-4 max-w-2xl text-[15px] font-medium leading-7 text-[#777777]">
-                                            Uzupełnij krótki formularz. Wiadomość zostanie przygotowana w Twoim programie pocztowym.
+                                            Uzupełnij krótki formularz, a zgłoszenie trafi bezpośrednio do naszego serwisu.
                                         </p>
                                     </div>
 
@@ -812,6 +810,7 @@ export function ContactSection() {
                                             <input
                                                 name="fullName"
                                                 required
+                                                maxLength={120}
                                                 autoComplete="name"
                                                 placeholder="Jan Kowalski"
                                                 aria-invalid={hasFieldError("fullName")}
@@ -824,6 +823,7 @@ export function ContactSection() {
                                                 name="phone"
                                                 type="tel"
                                                 required
+                                                maxLength={40}
                                                 autoComplete="tel"
                                                 placeholder="+48 500 100 200"
                                                 aria-invalid={hasFieldError("phone")}
@@ -836,6 +836,7 @@ export function ContactSection() {
                                                 name="email"
                                                 type="email"
                                                 required
+                                                maxLength={190}
                                                 autoComplete="email"
                                                 placeholder="adres@email.pl"
                                                 aria-invalid={hasFieldError("email")}
@@ -847,6 +848,7 @@ export function ContactSection() {
                                             <input
                                                 name="vehicle"
                                                 required
+                                                maxLength={120}
                                                 autoComplete="off"
                                                 placeholder="np. Toyota Corolla"
                                                 aria-invalid={hasFieldError("vehicle")}
@@ -858,6 +860,7 @@ export function ContactSection() {
                                             <input
                                                 name="registrationNumber"
                                                 required
+                                                maxLength={30}
                                                 autoComplete="off"
                                                 placeholder="np. GA 12345"
                                                 aria-invalid={hasFieldError("registrationNumber")}
@@ -887,6 +890,7 @@ export function ContactSection() {
                                                 name="description"
                                                 rows={5}
                                                 required
+                                                maxLength={3000}
                                                 placeholder="Opisz krótko sytuację, uszkodzenia lub zakres naprawy."
                                                 aria-invalid={hasFieldError("description")}
                                                 className={getFieldClassName("description", formTextareaClassName)}
@@ -939,13 +943,29 @@ export function ContactSection() {
                                                 .
                                             </span>
                                         </label>
+                                        <div
+                                            className="absolute left-[-10000px] top-auto h-px w-px overflow-hidden"
+                                            aria-hidden="true"
+                                        >
+                                            <label>
+                                                Nie wypełniaj tego pola
+                                                <input
+                                                    name="website"
+                                                    type="text"
+                                                    tabIndex={-1}
+                                                    autoComplete="off"
+                                                    maxLength={200}
+                                                />
+                                            </label>
+                                        </div>
                                     </div>
 
                                     <button
                                         type="submit"
-                                        className="mt-8 inline-flex h-14 w-full items-center justify-center gap-3 rounded-[14px] bg-[#8C2626] px-9 text-base font-extrabold text-white shadow-[0_16px_34px_rgba(140,38,38,0.28)] transition-all duration-[250ms] hover:-translate-y-0.5 hover:bg-[#6F1D1D] hover:shadow-[0_20px_42px_rgba(140,38,38,0.34)] focus:outline-none focus:ring-2 focus:ring-[#8C2626]/45 focus:ring-offset-2"
+                                        disabled={isSubmitting}
+                                        className="mt-8 inline-flex h-14 w-full items-center justify-center gap-3 rounded-[14px] bg-[#8C2626] px-9 text-base font-extrabold text-white shadow-[0_16px_34px_rgba(140,38,38,0.28)] transition-all duration-[250ms] hover:-translate-y-0.5 hover:bg-[#6F1D1D] hover:shadow-[0_20px_42px_rgba(140,38,38,0.34)] focus:outline-none focus:ring-2 focus:ring-[#8C2626]/45 focus:ring-offset-2 disabled:opacity-70"
                                     >
-                                        Wyślij zgłoszenie
+                                        {isSubmitting ? "Trwa wysyłanie…" : "Wyślij zgłoszenie"}
                                         <ArrowRightIcon className="size-5" />
                                     </button>
                                     <p className="mt-5 text-center text-sm font-medium leading-6 text-[#222222]">

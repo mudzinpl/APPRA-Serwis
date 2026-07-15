@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://appra.eu/sitemap.xml
+Sitemap: https://appraserwis.pl/sitemap.xml

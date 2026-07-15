@@ -4,7 +4,7 @@ import '@/_styles/tailwind.css'
 
 const siteName = 'APPRA Serwis'
 const siteDescription = 'APPRA Serwis Gdynia: naprawy powypadkowe, bezgotówkowa likwidacja szkód, obsługa formalności z ubezpieczycielem i samochody zastępcze.'
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://appra.eu'
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://appraserwis.pl'
 const canonicalUrl = siteUrl.endsWith('/') ? siteUrl : `${siteUrl}/`
 const siteImage = '/assets/images/hero-damaged-car.jpg'
 
@@ -59,7 +59,10 @@ export const metadata: Metadata = {
     images: [siteImage],
   },
   icons: {
-    icon: '/icon.ico',
+    icon: [
+      { url: '/android-chrome-192x192.png', type: 'image/png', sizes: '192x192' },
+      { url: '/favicon.ico', type: 'image/x-icon', sizes: '32x32' },
+    ],
     apple: '/apple-touch-icon.png',
   },
   manifest: '/manifest.webmanifest',
@@ -93,11 +96,6 @@ export default function DefaultLayout({
  
   return (
     <html className="h-full xl:bg-gray-50" style={fontVariables}>
-      <head>
-        <link rel="icon" href="/icon.ico" sizes="any" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="manifest" href="/manifest.webmanifest" />
-      </head>
       <body className=" h-full ">
      
         {children}
